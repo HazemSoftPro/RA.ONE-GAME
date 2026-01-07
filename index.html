@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ra.One: Digital Showdown - معركة راوان الرقمية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <!-- شاشة البداية -->
+    <div id="start-screen" class="screen">
+        <div class="content-wrapper">
+            <h1 class="game-title">
+                <span class="title-r">R</span><span class="title-a">A</span><span class="title-dot">.</span><span class="title-one">ONE</span>
+                <span class="subtitle">: Digital Showdown</span>
+            </h1>
+            <p class="story-text">
+                بعد وفاة والد "جوان"، يعود Ra.One من العالم الرقمي للسيطرة على العالم الحقيقي. 
+                يجب على "G.One" أن يحارب Ra.One وينقذ البشرية مرة أخرى.
+            </p>
+            
+            <div class="difficulty-selector">
+                <h3>اختر مستوى الصعوبة:</h3>
+                <div class="difficulty-buttons">
+                    <button class="diff-btn easy" onclick="selectDifficulty('easy')">سهل</button>
+                    <button class="diff-btn medium" onclick="selectDifficulty('medium')">متوسط</button>
+                    <button class="diff-btn hard" onclick="selectDifficulty('hard')">صعب</button>
+                </div>
+            </div>
+            
+            <button class="start-btn" onclick="startGame()">ابدأ اللعبة</button>
+            
+            <div class="characters-preview">
+                <div class="character-card hero">
+                    <div class="char-icon">🦸</div>
+                    <h4>G.One</h4>
+                    <p>البطل - قوة وحماية</p>
+                </div>
+                <div class="character-card villain">
+                    <div class="char-icon">🦹</div>
+                    <h4>Ra.One</h4>
+                    <p>الشرير - الذكاء الاصطناعي</p>
+                </div>
+                <div class="character-card helper">
+                    <div class="char-icon">👦</div>
+                    <h4>Prateek</h4>
+                    <p>المساعد والتوجيه</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="game-screen" class="screen hidden">
+        <!-- واجهة المستخدم -->
+        <div class="game-ui">
+            <div class="top-bar">
+                <div class="level-info">
+                    <span class="level-label">المستوى:</span>
+                    <span id="current-level" class="level-value">1</span>
+                    <span class="level-name" id="level-name">الهروب من السيرفر</span>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="health-bar-container">
+                        <span class="health-label">صحة G.One</span>
+                        <div class="health-bar">
+                            <div id="hero-health" class="health-fill hero-health"></div>
+                        </div>
+                        <span id="hero-health-text" class="health-text">100%</span>
+                    </div>
+                    
+                    <div class="score-display">
+                        <span class="score-label">النقاط:</span>
+                        <span id="score" class="score-value">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- قائمة الأحرف الخاصة -->
+            <div class="special-abilities">
+                <div class="ability" id="ability-punch" title="ضربة قوية (Q)">
+                    <span class="ability-icon">👊</span>
+                    <div class="ability-cooldown"></div>
+                </div>
+                <div class="ability" id="ability-jump" title="قفزة عالية (Space)">
+                    <span class="ability-icon">⬆️</span>
+                    <div class="ability-cooldown"></div>
+                </div>
+                <div class="ability" id="ability-laser" title="ليزر (E)">
+                    <span class="ability-icon">⚡</span>
+                    <div class="ability-cooldown"></div>
+                </div>
+                <div class="ability" id="ability-shield" title="درع (R)">
+                    <span class="ability-icon">🛡️</span>
+                    <div class="ability-cooldown"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- منطقة اللعب ثلاثية الأبعاد -->
+        <div id="game-area" class="game-area">
+            <canvas id="game-canvas"></canvas>
+            
+            <!-- الشخصيات والعدو -->
+            <div id="game-objects" class="game-objects"></div>
+            
+            <!-- رسائل التعليمات -->
+            <div id="instruction-box" class="instruction-box hidden">
+                <h4>تعليمات Prateek:</h4>
+                <p id="instruction-text"></p>
+                <button onclick="hideInstruction()">فهمت!</button>
+            </div>
+        </div>
+        
+        <!-- أزرار التحكم للموبايل -->
+        <div class="mobile-controls">
+            <div class="d-pad">
+                <button class="control-btn" ontouchstart="moveUp(true)" ontouchend="moveUp(false)">⬆️</button>
+                <div class="middle-row">
+                    <button class="control-btn" ontouchstart="moveLeft(true)" ontouchend="moveLeft(false)">⬅️</button>
+                    <button class="control-btn" ontouchstart="moveDown(true)" ontouchend="moveDown(false)">⬇️</button>
+                    <button class="control-btn" ontouchstart="moveRight(true)" ontouchend="moveRight(false)">➡️</button>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn" onclick="performAction('punch')">👊</button>
+                <button class="action-btn" onclick="performAction('jump')">🦘</button>
+                <button class="action-btn" onclick="performAction('laser')">⚡</button>
+                <button class="action-btn" onclick="performAction('shield')">🛡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة المستوى -->
+    <div id="level-screen" class="screen hidden">
+        <div class="level-content">
+            <h2 id="level-title" class="level-title">المستوى 1</h2>
+            <h3 id="level-subtitle" class="level-subtitle">الهروب من السيرفر</h3>
+            <p id="level-description" class="level-description"></p>
+            <div class="level-objectives">
+                <h4>الأهداف:</h4>
+                <ul id="level-objectives-list"></ul>
+            </div>
+            <button class="level-start-btn" onclick="startLevel()">ابدأ المستوى</button>
+        </div>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="game-over-screen" class="screen hidden">
+        <div class="game-over-content">
+            <h1 id="game-over-title" class="game-over-title">انتهت اللعبة</h1>
+            <p id="game-over-message" class="game-over-message"></p>
+            <div class="final-stats">
+                <p>المستوى المكتمل: <span id="final-level">0</span></p>
+                <p>النقاط النهائية: <span id="final-score">0</span></p>
+            </div>
+            <div class="game-over-buttons">
+                <button class="restart-btn" onclick="restartGame()">العب مرة أخرى</button>
+                <button class="menu-btn" onclick="goToMenu()">القائمة الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>
